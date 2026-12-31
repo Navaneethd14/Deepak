@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d8c3a2"/>
+      <stop offset=".55" stop-color="#eadfc9"/>
+      <stop offset="1" stop-color="#c4a978"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".35" r=".55">
+      <stop offset="0" stop-color="#fffaf0" stop-opacity=".9"/>
+      <stop offset=".7" stop-color="#fffaf0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#bg)"/>
+  <rect width="900" height="1200" fill="url(#glow)"/>
+  <circle cx="360" cy="430" r="118" fill="#6d4b3d" opacity=".92"/>
+  <circle cx="540" cy="430" r="118" fill="#3f2d2b" opacity=".92"/>
+  <path d="M220 1020c20-260 108-400 230-400 122 0 210 140 230 400z" fill="#74152e"/>
+  <path d="M310 1020c18-210 66-330 140-330 74 0 122 120 140 330z" fill="#f7f2e7" opacity=".7"/>
+  <path d="M380 560c25 75 115 75 140 0l45 75c-58 92-172 92-230 0z" fill="#b69a78"/>
+  <path d="M315 430c12-100 78-150 125-150 92 0 145 70 145 150-70-38-200-38-270 0z" fill="#4e3933"/>
+  <circle cx="315" cy="430" r="9" fill="#b89a62"/>
+  <circle cx="585" cy="430" r="9" fill="#b89a62"/>
+  <g fill="none" stroke="#b89a62" opacity=".75">
+    <circle cx="450" cy="575" r="268"/>
+    <circle cx="450" cy="575" r="290"/>
+  </g>
+  <text x="450" y="1125" fill="#74152e" text-anchor="middle" font-family="Georgia, serif" font-size="38" letter-spacing="8">TOGETHER FOREVER</text>
+</svg>

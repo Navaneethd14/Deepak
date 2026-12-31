@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+  <meta name="theme-color" content="#090714">
+  <meta name="description" content="Wedding invitation for Deepak and Yasa">
+  <title>Deepak &amp; Yasa — Wedding Invitation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&amp;family=Cinzel:wght@400;500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=Montserrat:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <button class="music-pill paused" id="musicToggle" type="button" aria-label="Play music" aria-pressed="false">
+    <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="musicStatusText">Music Paused</span>
+    <span aria-hidden="true">♪</span>
+  </button>
+
+  <main class="invitation-app">
+    <section class="opening-screen" id="openingScreen">
+      <div class="opening-crest" aria-hidden="true"><span>DY</span></div>
+      <div class="intro-text">
+        <span>YOU ARE CORDIALLY</span>
+        <strong>Invited</strong>
+        <span>TO CELEBRATE OUR WEDDING</span>
+      </div>
+
+      <div class="envelope-scene">
+        <button class="envelope-wrapper" id="envelopeWrapper" type="button" aria-label="Open invitation envelope">
+          <span class="envelope">
+            <span class="letter">
+              <span class="letter-orn" aria-hidden="true">✦ ─── ◇ ─── ✦</span>
+              <strong>Deepak</strong>
+              <span class="letter-weds">weds</span>
+              <strong>Yasa</strong>
+              <span class="letter-divider"></span>
+              <small id="letterDate">DATE TO BE ANNOUNCED</small>
+            </span>
+            <span class="envelope-left"></span>
+            <span class="envelope-right"></span>
+            <span class="envelope-bottom"></span>
+            <span class="envelope-flap"></span>
+            <span class="wax-seal"><i>✦</i><b>DY</b></span>
+          </span>
+        </button>
+        <button class="open-button" id="openInvitation" type="button"><span>✦</span> OPEN INVITATION <span>✦</span></button>
+      </div>
+      <div class="bottom-hint"><i></i><span>A beautiful celebration awaits</span><i></i></div>
+      <button class="skip-button" id="skipEnvelopeBtn" type="button">Skip to invitation →</button>
+    </section>
+
+    <section class="reveal-section" id="revealSection" aria-hidden="true">
+      <div class="reveal-content">
+        <div class="reveal-heading">
+          <span>OUR STORY OF LOVE</span>
+          <h2>Two Souls, One Heart</h2>
+          <p>Scratch the golden surface to reveal the happy couple.</p>
+        </div>
+        <div class="photo-reveal-card" id="photoReveal">
+          <div class="reveal-image-wrapper">
+            <svg class="reveal-placeholder" viewBox="0 0 800 640" role="img" aria-label="Deepak and Yasa placeholder portrait">
+              <defs>
+                <radialGradient id="pbg"><stop offset="0" stop-color="#f8e7c1"/><stop offset="1" stop-color="#8d6e3d"/></radialGradient>
+              </defs>
+              <rect width="800" height="640" fill="url(#pbg)"/>
+              <circle cx="320" cy="260" r="105" fill="#3b2a33"/>
+              <circle cx="480" cy="260" r="105" fill="#4a3035"/>
+              <path d="M130 640c20-260 110-360 190-360 80 0 170 100 190 360z" fill="#1b1028"/>
+              <path d="M290 640c20-210 60-300 190-300 130 0 170 90 190 300z" fill="#73152f"/>
+              <text x="400" y="590" text-anchor="middle" fill="#fff4c9" font-family="Georgia" font-size="38" letter-spacing="7">DEEPAK &amp; YASA</text>
+            </svg>
+          </div>
+          <div class="reveal-cover" id="revealCover">
+            <canvas id="scratchCanvas"></canvas>
+            <div class="scratch-content" id="scratchContent">
+              <span>✦ &nbsp; ✨ &nbsp; ✦</span>
+              <strong>SCRATCH TO REVEAL</strong>
+              <small>THE COUPLE</small>
+              <b aria-hidden="true">☝</b>
+            </div>
+          </div>
+          <div class="photo-frame-border" aria-hidden="true"></div>
+        </div>
+        <div class="reveal-progress-area">
+          <div><span>Scratch Progress</span><span id="progressPercentage">0%</span></div>
+          <div class="progress-track"><span id="progressBar"></span></div>
+        </div>
+        <div class="reveal-actions">
+          <button id="quickRevealBtn" type="button">✦ Tap to Unveil Photo</button>
+          <button id="skipRevealBtn" type="button">Skip to Invitation →</button>
+        </div>
+        <div class="reveal-complete" id="revealComplete">
+          <span>✦ &nbsp; ✧ &nbsp; ✦</span>
+          <p>Forever Begins Today</p>
+          <button id="continueToInvitationBtn" type="button">Explore the Full Invitation ↓</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="invitation-scroll-container" id="invitationScrollContainer">
+      <section class="invitation-hero-section" id="welcomeSection">
+        <div class="hero-inner">
+          <div class="hero-crest" aria-hidden="true"><span>DY</span></div>
+          <span class="royal-badge">SAVE THE DATE</span>
+          <h1 class="hero-main-title">
+            <span>Deepak</span>
+            <em>&amp;</em>
+            <span>Yasa</span>
+          </h1>
+          <div class="wedding-badge-pill">✦ WEDDING CELEBRATION ✦</div>
+          <div class="luxury-divider"><i></i><b>✦</b><i></i></div>
+          <p class="welcome-text">With the blessings of our families, we invite you to celebrate the beginning of our life together.</p>
+          <div class="countdown-wrapper">
+            <div class="countdown-header">COUNTDOWN TO THE CELEBRATION</div>
+            <div class="countdown-grid">
+              <div><strong id="cdDays">00</strong><span>Days</span></div><b>:</b>
+              <div><strong id="cdHours">00</strong><span>Hours</span></div><b>:</b>
+              <div><strong id="cdMinutes">00</strong><span>Minutes</span></div><b>:</b>
+              <div><strong id="cdSeconds">00</strong><span>Seconds</span></div>
+            </div>
+          </div>
+          <div class="calendar-panel" aria-label="Event actions">
+            <div class="calendar-panel-heading">
+              <span>Keep this celebration close</span>
+              <small>Save &amp; share</small>
+            </div>
+            <div class="calendar-actions">
+              <button id="addGoogleCalendarBtn" type="button"><i aria-hidden="true">◫</i><span><small>Save with</small><strong>Google Calendar</strong></span><b aria-hidden="true">↗</b></button>
+              <button id="downloadIcalBtn" type="button"><i aria-hidden="true">◷</i><span><small>Download</small><strong>Apple / Outlook</strong></span><b aria-hidden="true">↓</b></button>
+              <button id="shareInviteBtn" type="button"><i aria-hidden="true">↗</i><span><small>Share via</small><strong>WhatsApp</strong></span><b aria-hidden="true">↗</b></button>
+            </div>
+          </div>
+          <a class="scroll-indicator" href="#cardSection"><span>SCROLL TO CELEBRATE</span><i></i></a>
+        </div>
+      </section>
+
+      <section class="card-section" id="cardSection">
+        <article class="wedding-card">
+          <span class="wc-orn" aria-hidden="true">✦ ─── ◇ ─── ✦</span>
+          <p class="wc-kicker">THE WEDDING OF</p>
+          <h2>Deepak <em>weds</em> Yasa</h2>
+          <div class="wc-rule"><i></i><b>◆</b><i></i></div>
+          <div class="wc-events">
+            <div><span>RECEPTION</span><strong id="receptionDate">Date to be announced</strong><small>Time to be announced</small></div>
+            <i></i>
+            <div><span>MUHURTHAM</span><strong id="muhurthamDate">Date to be announced</strong><small id="muhurthamTime">Time to be announced</small></div>
+          </div>
+          <div class="wc-rule"><i></i><b>◆</b><i></i></div>
+          <p class="wc-venue"><span>AT</span><strong id="cardVenue">Venue to be announced</strong><small id="cardCity">Location to be announced</small></p>
+        </article>
+      </section>
+
+      <section class="couple-section" id="coupleSection">
+        <header class="section-header">
+          <span>TWO SOULS UNITED</span>
+          <h2>The Groom <em>&amp;</em> The Bride</h2>
+        </header>
+        <div class="couple-cards-row">
+          <article class="couple-card">
+            <div class="couple-photo-wrap groom-placeholder"><span>DEEPAK</span></div>
+            <div><span>THE GROOM</span><h3>Deepak</h3></div>
+          </article>
+          <div class="couple-union-divider"><span>&amp;</span></div>
+          <article class="couple-card">
+            <div class="couple-photo-wrap bride-placeholder"><span>YASA</span></div>
+            <div><span>THE BRIDE</span><h3>Yasa</h3></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panorama-section">
+        <figure class="panorama-frame"><div class="panorama-photo"><span>Two Hearts, One Beautiful Beginning</span></div></figure>
+        <h2>Two Hearts,<br>One Beautiful Beginning</h2>
+      </section>
+
+      <section class="venue-section" id="venueSection">
+        <div class="venue-card">
+          <span>✦ THE VENUE ✦</span>
+          <h2 id="venueName">Venue to be announced</h2>
+          <p id="venueAddress">Address to be announced</p>
+          <button id="locationButton" type="button" hidden>VIEW LOCATION ↗</button>
+          <button id="copyAddressButton" type="button">📋 Copy Venue Address</button>
+        </div>
+      </section>
+
+      <section class="gallery-section" id="gallerySection">
+        <header class="section-header">
+          <span>CHERISHED MOMENTS</span>
+          <h2>Memories With <em>Love</em></h2>
+          <p>Here are the memories waiting to be shared. Photos will appear here soon.</p>
+        </header>
+        <div class="event-media-container" id="eventMedia">
+          <div class="media-placeholder"><span>01</span><small>Photo coming soon</small></div>
+          <div class="media-placeholder"><span>02</span><small>Photo coming soon</small></div>
+          <div class="media-placeholder"><span>03</span><small>Photo coming soon</small></div>
+        </div>
+      </section>
+
+      <section class="rsvp-section" id="rsvpSection">
+        <div class="rsvp-card">
+          <span class="rsvp-heart" aria-hidden="true">♥</span>
+          <h2>Kindly Respond</h2>
+          <p>Please let us know if you can join us for this joyous occasion.</p>
+          <form id="rsvpForm">
+            <div class="attendance-options">
+              <label><input type="radio" name="attendance" value="accept" checked><span><b>🎉</b><strong>Joyfully Accept</strong><small>Can't wait to celebrate!</small></span></label>
+              <label><input type="radio" name="attendance" value="decline"><span><b>💐</b><strong>Warm Wishes</strong><small>Sending love from afar</small></span></label>
+            </div>
+            <div class="form-row">
+              <label>Your Full Name<input id="guestName" name="guest_name" minlength="2" maxlength="150" autocomplete="name" required></label>
+            </div>
+            <label>Heartfelt Blessing or Wedding Wish<textarea id="guestBlessing" name="wishes" maxlength="1000" rows="3" placeholder="Write a sweet message for Deepak and Yasa"></textarea></label>
+            <button class="rsvp-submit-btn" type="submit"><span>Confirm RSVP &amp; Send Wishes</span><b>✦</b></button>
+            <p id="rsvpStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="blessings-section">
+        <header class="section-header">
+          <span>WARM WISHES</span>
+          <h2>Blessings &amp; <em>Love</em></h2>
+          <p class="blessings-intro">Heartfelt words and blessings from the people we cherish.</p>
+        </header>
+        <div id="blessingsWall" class="blessings-wall" aria-live="polite">
+          <p class="blessings-empty">Loading heartfelt wishes…</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="invitation-footer">
+    <span class="footer-ornament" aria-hidden="true">✦ ───── ◇ ───── ✦</span>
+    <span>WITH LOVE ✦ SEE YOU THERE</span>
+    <h2>Deepak &amp; Yasa</h2>
+    <p>Your presence and blessings will make our celebration complete.</p>
+    <button class="back-to-top" id="backToTop" type="button">↑ &nbsp; BACK TO TOP</button>
+  </footer>
+
+  <nav class="floating-nav" aria-label="Invitation sections">
+    <a href="#coupleSection">The Couple</a>
+    <a href="#venueSection">Venue</a>
+    <a href="#gallerySection">Gallery</a>
+    <a href="#rsvpSection">RSVP</a>
+  </nav>
+
+  <audio id="backgroundMusic" preload="none" loop></audio>
+  <script src="js/config.js"></script>
+  <script src="js/countdown.js"></script>
+  <script src="js/scratch.js"></script>
+  <script src="js/rsvp.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
