@@ -1,18 +1,25 @@
 const config = window.WEDDING_CONFIG;
 
+const openExternalUrl = (url) => {
+  const newWindow = window.open(url, "_blank");
+  if (newWindow) newWindow.opener = null;
+  else window.location.assign(url);
+};
+
 document.getElementById("letterDate").textContent = config.dateLabel;
 document.getElementById("cardVenue").textContent = config.venue;
 document.getElementById("cardCity").textContent = config.location;
 document.getElementById("venueName").textContent = config.venue;
 document.getElementById("venueAddress").textContent = config.location;
 document.getElementById("receptionDate").textContent = config.receptionDate;
+document.getElementById("receptionTime").textContent = config.receptionTime;
 document.getElementById("muhurthamDate").textContent = config.muhurthamDate;
 document.getElementById("muhurthamTime").textContent = config.muhurthamTime;
 
 if (config.mapUrl) {
   const locationButton = document.getElementById("locationButton");
   locationButton.hidden = false;
-  locationButton.addEventListener("click", () => window.open(config.mapUrl, "_blank", "noopener"));
+  locationButton.addEventListener("click", () => openExternalUrl(config.mapUrl));
 }
 
 document.getElementById("copyAddressButton").addEventListener("click", async () => {
@@ -27,11 +34,17 @@ document.getElementById("copyAddressButton").addEventListener("click", async () 
 
 document.getElementById("shareInviteBtn").addEventListener("click", () => {
   const text = `You are invited to the wedding of ${config.groomName} and ${config.brideName}!`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(`${text} ${location.href}`)}`, "_blank", "noopener");
+  const url = new URL("https://wa.me/");
+  url.searchParams.set("text", `${text} ${config.shareUrl || window.location.href}`);
+  openExternalUrl(url.href);
 });
 
-const calendarStartDate = new Date(config.weddingDate);
-const hasCalendarDate = Number.isFinite(calendarStartDate.getTime());
+const calendarEvents = (config.calendarEvents || []).map((event) => ({
+  ...event,
+  start: new Date(event.startDateTime),
+}));
+const hasCalendarEvents = calendarEvents.length > 0
+  && calendarEvents.every(({ start }) => Number.isFinite(start.getTime()));
 const calendarDurationMinutes = Number.isFinite(config.calendarDurationMinutes)
   ? Math.max(1, config.calendarDurationMinutes)
   : 60;
@@ -40,46 +53,78 @@ const calendarButtons = [
   document.getElementById("downloadIcalBtn"),
 ];
 calendarButtons.forEach((button) => {
-  button.disabled = !hasCalendarDate;
-  if (!hasCalendarDate) button.title = "Add the wedding date in config.js to enable this action";
+  button.disabled = !hasCalendarEvents;
+  if (!hasCalendarEvents) button.title = "Add valid event dates and times in config.js to enable this action";
 });
 
 const formatCalendarDate = (date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 
+const formatGoogleCalendarDate = (date) => {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: config.calendarTimeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date).reduce((result, part) => {
+    if (part.type !== "literal") result[part.type] = part.value;
+    return result;
+  }, {});
+  return `${parts.year}${parts.month}${parts.day}T${parts.hour}${parts.minute}${parts.second}`;
+};
+
 document.getElementById("addGoogleCalendarBtn").addEventListener("click", () => {
-  if (!hasCalendarDate) return;
-  const start = formatCalendarDate(calendarStartDate);
-  const end = formatCalendarDate(new Date(calendarStartDate.getTime() + calendarDurationMinutes * 60000));
+  if (!hasCalendarEvents) return;
+  const firstEvent = calendarEvents[0];
+  const start = formatGoogleCalendarDate(firstEvent.start);
+  const end = formatGoogleCalendarDate(
+    new Date(firstEvent.start.getTime() + calendarDurationMinutes * 60000),
+  );
   const url = new URL("https://calendar.google.com/calendar/render");
   url.searchParams.set("action", "TEMPLATE");
   url.searchParams.set("text", `${config.groomName} & ${config.brideName} Wedding`);
   url.searchParams.set("dates", `${start}/${end}`);
+  url.searchParams.set("ctz", config.calendarTimeZone);
+  url.searchParams.set("recur", "RRULE:FREQ=DAILY;COUNT=2");
+  url.searchParams.set("details", [
+    `${config.receptionDate}: Reception at ${config.receptionTime} IST`,
+    `${config.muhurthamDate}: Muhurtham at ${config.muhurthamTime} IST`,
+  ].join("\n"));
   url.searchParams.set("location", `${config.venue}, ${config.location}`);
-  window.open(url, "_blank", "noopener");
+  openExternalUrl(url.href);
 });
 
 document.getElementById("downloadIcalBtn").addEventListener("click", () => {
-  if (!hasCalendarDate) return;
-  const endDate = new Date(calendarStartDate.getTime() + calendarDurationMinutes * 60000);
+  if (!hasCalendarEvents) return;
   const escapeIcalText = (value) => String(value)
     .replace(/\\/g, "\\\\")
     .replace(/\r?\n/g, "\\n")
     .replace(/,/g, "\\,")
     .replace(/;/g, "\\;");
-  const uid = `${Date.now()}-${Math.random().toString(36).slice(2)}@deepak-yasa-invitation`;
+  const timestamp = formatCalendarDate(new Date());
+  const events = calendarEvents.map((event, eventIndex) => {
+    const endDate = new Date(event.start.getTime() + calendarDurationMinutes * 60000);
+    const uid = `${Date.now()}-${eventIndex}-${Math.random().toString(36).slice(2)}@deepak-yasa-invitation`;
+    return [
+      "BEGIN:VEVENT",
+      `UID:${uid}`,
+      `DTSTAMP:${timestamp}`,
+      `DTSTART:${formatCalendarDate(event.start)}`,
+      `DTEND:${formatCalendarDate(endDate)}`,
+      `SUMMARY:${escapeIcalText(`${config.groomName} & ${config.brideName} - ${event.name}`)}`,
+      `LOCATION:${escapeIcalText(`${config.venue}, ${config.location}`)}`,
+      "END:VEVENT",
+    ].join("\r\n");
+  });
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Deepak and Yasa//Wedding Invitation//EN",
     "CALSCALE:GREGORIAN",
-    "BEGIN:VEVENT",
-    `UID:${uid}`,
-    `DTSTAMP:${formatCalendarDate(new Date())}`,
-    `DTSTART:${formatCalendarDate(calendarStartDate)}`,
-    `DTEND:${formatCalendarDate(endDate)}`,
-    `SUMMARY:${escapeIcalText(`${config.groomName} & ${config.brideName} Wedding`)}`,
-    `LOCATION:${escapeIcalText(`${config.venue}, ${config.location}`)}`,
-    "END:VEVENT",
+    ...events,
     "END:VCALENDAR",
   ].join("\r\n");
   const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
